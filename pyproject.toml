@@ -35,3 +35,6 @@ pastatemp = "pastatemp.__main__:main"
 
 [tool.setuptools]
 packages = ["pastatemp", "pasta_signals"]
+
+[tool.setuptools.package-data]
+pastatemp = ["column_dictionary.csv"]

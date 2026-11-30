@@ -34,7 +34,7 @@ The old name `pasta_signals` still imports (with a deprecation warning).
 | 4 Run | `run_loggers(loggers, pairs, date_range=..., **settings)` (all of step 4 in one call) |
 | 5 Results | `res.summary`, `res.annual.record / .yearly / .fits / .daily`, `res.diel.metrics / .fits` |
 | 5 Figures | `pastatemp.plots`: `plot_loggers`, `plot_pair`, `plot_coverage`, `plot_annual_fit`, `plot_thermal_sensitivity`, `plot_annual_by_year`, `plot_diel_metrics`, `plot_diel_day` |
-| 6 Download / save | `res.to_zip(path)`, `res.to_csv(folder)`, `save_tables(res.tables(), folder)` |
+| 6 Download / save | `res.to_zip(path)`, `res.to_csv(folder)`, `save_tables(res.tables(), folder)` (each with the column README); `columns_readme(res.tables())`, `column_dictionary()` |
 
 ```python
 import pastatemp as pt
@@ -108,7 +108,8 @@ plot_annual_fit(res$annual, "HF-003")
 
 Function names match Python (`read_loggers`, `classify_loggers`, `pair_loggers`, `coverage`, `date_range`,
 `run_loggers`, `run_annual`, `run_diel`, ...). Results are lists (`res$annual$record`, `res$diel$metrics`);
-`pasta_tables(res)`, `write_pasta(res, folder)` and `zip_pasta(res, path)` stand in for Python's
+`pasta_tables(res)`, `write_pasta(res, folder)` and `zip_pasta(res, path)` (both also write the column
+README; `columns_readme()`, `column_dictionary()`) stand in for Python's
 `res.tables()`, `res.to_csv()` and `res.to_zip()`. Figures use base R graphics (`?pasta_plots`). Times are
 kept as the logger clock shows them (POSIXct in "UTC"). Tests: `testthat::test_local("R/pastatemp")`.
 
@@ -197,8 +198,9 @@ back through the download buttons. **Save to folder** writes to the server, not 
    means with the annual fits, stream vs air with the thermal-sensitivity line, AmpRatio vs phase lag by year)
    and a *Diel* tab (daily metrics through time and a single-day fit check).
 7. **Download**: **Download all (.zip)** gets every table in one file: run summary, pairs used, data coverage,
-   paired data, annual metrics (record and by year), annual fits, daily means, diel metrics and diel fits. Single
-   files are under **Download single files**. When the app runs on your computer you can also type or paste any
+   paired data, annual metrics (record and by year), annual fits, daily means, diel metrics and diel fits, plus
+   `<prefix>_README_columns.txt`, which describes every column of every file: its units and how it is
+   calculated. Single files (and the README) are under **Download single files**. When the app runs on your computer you can also type or paste any
    folder, e.g. `C:\Users\you\Documents\PASTA_output` (quotes from Explorer's *Copy as path* are fine), and press
    **Save to folder**. The folder is created if needed. On Streamlit Cloud use the zip; the server can't write to
    your computer.

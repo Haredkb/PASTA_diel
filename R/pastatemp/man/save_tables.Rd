@@ -4,7 +4,7 @@
 \alias{save_tables}
 \title{Write every table as `<prefix>_<table>.csv`}
 \usage{
-save_tables(tables, folder, prefix = "PASTA")
+save_tables(tables, folder, prefix = "PASTA", readme = TRUE)
 }
 \arguments{
 \item{tables}{Named list of data.frames (e.g. [pasta_tables()]).}
@@ -12,10 +12,13 @@ save_tables(tables, folder, prefix = "PASTA")
 \item{folder}{Output folder (created if needed; typed paths are cleaned).}
 
 \item{prefix}{File-name prefix.}
+
+\item{readme}{Write the column README too (default `TRUE`).}
 }
 \value{
 The written paths.
 }
 \description{
-Write every table as `<prefix>_<table>.csv`
+Also writes `<prefix>_README_columns.txt` ([columns_readme()]): each column's
+units and how it is calculated.
 }

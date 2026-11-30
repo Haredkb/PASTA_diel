@@ -75,12 +75,16 @@ write_table <- function(x, path) {
 }
 
 #' Write every table as `<prefix>_<table>.csv`
+#'
+#' Also writes `<prefix>_README_columns.txt` ([columns_readme()]): each column's
+#' units and how it is calculated.
 #' @param tables Named list of data.frames (e.g. [pasta_tables()]).
 #' @param folder Output folder (created if needed; typed paths are cleaned).
 #' @param prefix File-name prefix.
+#' @param readme Write the column README too (default `TRUE`).
 #' @return The written paths.
 #' @export
-save_tables <- function(tables, folder, prefix = "PASTA") {
+save_tables <- function(tables, folder, prefix = "PASTA", readme = TRUE) {
   target <- clean_out_dir(folder)
   dir.create(target, recursive = TRUE, showWarnings = FALSE)
   paths <- character(0)
@@ -90,6 +94,7 @@ save_tables <- function(tables, folder, prefix = "PASTA") {
     write_table(tables[[n]], p)
     paths <- c(paths, p)
   }
+  if (readme) paths <- c(paths, write_readme(tables, target, prefix))
   paths
 }
 
@@ -101,6 +106,8 @@ save_tables <- function(tables, folder, prefix = "PASTA") {
 write_pasta <- function(res, folder, prefix = "PASTA") save_tables(pasta_tables(res), folder, prefix)
 
 #' Zip every table (the app's "Download all")
+#'
+#' With `<prefix>_README_columns.txt`, the column descriptions.
 #' @param tables Named list of data.frames.
 #' @param path Zip file to write.
 #' @param prefix File-name prefix inside the zip.

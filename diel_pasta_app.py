@@ -75,7 +75,8 @@ def _reload_package_if_changed():
     stamp = max(p.stat().st_mtime for p in pkg_dir.glob("*.py"))
     if getattr(ps, "_app_loaded_stamp", None) == stamp:
         return ps
-    order = ["phase", "readers", "pairing", "annual", "diel", "coverage", "export", "core", "plots"]
+    order = ["phase", "readers", "pairing", "annual", "diel", "coverage", "columns", "export", "core",
+             "plots"]
     for name in order:
         mod = sys.modules.get("pastatemp." + name)
         if mod is not None:
@@ -724,6 +725,7 @@ result = res["result"]
 stem = result.default_prefix()
 tables = result.tables()            # same tables as result.to_csv() / to_zip() in a script
 outputs = {"{}_{}.csv".format(stem, k): (FILE_LABELS.get(k, k), df) for k, df in tables.items()}
+readme_fn = ps.columns.readme_file_name(stem)   # column units and calculations
 
 
 @st.cache_data(show_spinner=False)
@@ -732,18 +734,23 @@ def _zip_outputs(sig, _result):
 
 
 st.download_button(
-    "⬇️ Download all ({} files, .zip)".format(len(outputs)),
+    "⬇️ Download all ({} files, .zip)".format(len(outputs) + 1),
     data=_zip_outputs(res["sig"] + stem + str(len(outputs)), result),
     file_name=stem + ".zip", mime="application/zip", type="primary", key="dl_zip")
+st.caption("The zip and *Save to folder* include **{}**: each column of each file, with its "
+           "units and how it is calculated (also under *Download single files*).".format(readme_fn))
 
 with st.expander("Download single files"):
-    items = list(outputs.items())
+    items = [(fn, lab, lambda df=df: _df_to_csv(df), "text/csv")
+             for fn, (lab, df) in outputs.items()]
+    items.append((readme_fn, "Column descriptions (README)",
+                  lambda: ps.columns_readme(tables, stem).encode("utf-8"), "text/plain"))
     for i in range(0, len(items), 4):
         cols = st.columns(4)
-        for col, (fn, (lab, df)) in zip(cols, items[i:i + 4]):
+        for col, (fn, lab, data, mime) in zip(cols, items[i:i + 4]):
             with col:
-                st.download_button("⬇️ " + lab, data=_df_to_csv(df), file_name=fn,
-                                   mime="text/csv", key="dl_" + fn)
+                st.download_button("⬇️ " + lab, data=data(), file_name=fn, mime=mime,
+                                   key="dl_" + fn)
 
 st.markdown("**Or save all files to a folder on this computer**")
 default_out = str(Path(folder) / "PASTA_output") if source_mode == "📂 Local folder path" else ""

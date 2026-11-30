@@ -24,6 +24,8 @@ Date range and coverage               (app step 4)
 
 Saving                                (app step 6)
     result.to_csv(folder), result.to_zip(path), save_tables(), tables_to_zip()
+    (each also writes <prefix>_README_columns.txt: column units and calculations;
+    columns_readme(tables), column_dictionary())
 
 Figures (needs plotly)                (app step 5)
     pastatemp.plots: plot_loggers, plot_pair, plot_coverage, plot_annual_fit,
@@ -40,6 +42,7 @@ from .core import (ANALYSES, AnnualResult, DielResult, PastaResult, pair_data,
                    run_annual, run_diel, run_folder, run_loggers, run_pasta, run_summary)
 from .coverage import (all_sites_cover, clip_loggers, common_period, coverage,
                        coverage_in_range, date_range, record_spans)
+from .columns import column_dictionary, columns_readme
 from .export import clean_out_dir, save_tables, tables_to_zip
 from .pairing import classify_loggers, pair_loggers
 from .phase import DEFAULT_PHASE_METHOD, PHASE_METHODS
@@ -53,7 +56,7 @@ __all__ = [
     "classify_loggers", "pair_loggers", "pair_data",
     "coverage", "coverage_in_range", "common_period", "date_range", "record_spans", "clip_loggers",
     "all_sites_cover",
-    "save_tables", "tables_to_zip", "clean_out_dir",
+    "save_tables", "tables_to_zip", "clean_out_dir", "columns_readme", "column_dictionary",
     "AnnualResult", "DielResult", "PastaResult", "ANALYSES",
     "PHASE_METHODS", "DEFAULT_PHASE_METHOD",
 ]

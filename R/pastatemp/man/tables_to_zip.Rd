@@ -17,5 +17,5 @@ tables_to_zip(tables, path, prefix = "PASTA")
 `path`, invisibly. Uses the 'zip' package when installed, else `utils::zip()`.
 }
 \description{
-Zip every table (the app's "Download all")
+With `<prefix>_README_columns.txt`, the column descriptions.
 }

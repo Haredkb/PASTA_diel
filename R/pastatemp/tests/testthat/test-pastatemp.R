@@ -226,7 +226,33 @@ test_that("run_loggers: common period, summary and outputs", {
   tmp <- withr::local_tempdir()
   z <- zip_pasta(res, file.path(tmp, "r.zip"), prefix = "X")
   expect_true(file.exists(z))
-  expect_length(save_tables(pasta_tables(res), paste0('"', file.path(tmp, "out"), '"'), "X"), 10)
+  w <- save_tables(pasta_tables(res), paste0('"', file.path(tmp, "out"), '"'), "X")
+  expect_length(w, 11)
+  expect_equal(basename(w[11]), "X_README_columns.txt")
+  expect_length(save_tables(pasta_tables(res), file.path(tmp, "out2"), "X", readme = FALSE), 10)
+  if (requireNamespace("zip", quietly = TRUE)) {
+    expect_true("X_README_columns.txt" %in% zip::zip_list(z)$filename)
+  }
+})
+
+test_that("every output column is described", {
+  runs <- list(run_loggers(two_site_loggers(), water_min_C = -99),
+               run_annual(dat, water_min_C = -99), run_diel(dat, water_min_C = -99))
+  for (res in runs) {
+    tb <- pasta_tables(res)
+    txt <- columns_readme(tb, "X")
+    expect_false(grepl("(no description)", txt, fixed = TRUE))
+    for (n in names(tb)) {
+      expect_true(grepl(paste0("X_", n, ".csv"), txt, fixed = TRUE))
+      for (cn in names(tb[[n]])) {
+        if (is.list(tb[[n]][[cn]])) next
+        expect_true(grepl(paste0("\n", cn, " ["), txt, fixed = TRUE), info = paste(n, cn))
+      }
+    }
+  }
+  d <- column_dictionary()
+  expect_equal(names(d), c("table", "column", "units", "description"))
+  expect_true(all(d$units[d$column != ""] != ""))
 })
 
 test_that("reading HOBO-style and one-column logger files, folder run", {

@@ -305,10 +305,41 @@ def test_run_loggers_common_period_and_outputs(tmp_path):
                                   "diel_metrics", "diel_fits"]
     import zipfile, io
     z = zipfile.ZipFile(io.BytesIO(res.to_zip(tmp_path / "r.zip", prefix="X")))
-    assert len(z.namelist()) == 10 and "X_run_summary.csv" in z.namelist()
+    assert len(z.namelist()) == 11 and "X_run_summary.csv" in z.namelist()
+    assert "X_README_columns.txt" in z.namelist()
     assert (tmp_path / "r.zip").exists()
     written = ps.save_tables(res.tables(), '"' + str(tmp_path / "out") + '"', "X")
-    assert len(written) == 10
+    assert len(written) == 11 and written[-1].name == "X_README_columns.txt"
+    assert len(ps.save_tables(res.tables(), tmp_path / "out2", "X", readme=False)) == 10
+
+
+def test_every_output_column_is_described(data, tmp_path):
+    """Each column of each table any run can write has units and a description."""
+    runs = [ps.run_loggers(_two_site_loggers(), water_min_C=-99),
+            ps.run_annual(data, water_min_C=-99), ps.run_diel(data, water_min_C=-99),
+            ps.run_pasta(data, water_min_C=-99)]
+    for res in runs:
+        txt = ps.columns_readme(res.tables(), "X")
+        assert "(no description)" not in txt
+        for name, df in res.tables().items():
+            assert "X_{}.csv".format(name) in txt
+            for c in df.columns:
+                assert "\n{} [".format(c) in txt
+    d = ps.column_dictionary()
+    assert list(d.columns) == ["table", "column", "units", "description"]
+    assert not d[d["table"] != ""].duplicated(["table", "column"]).any()
+    assert (d.loc[d["column"] != "", "units"] != "").all()
+    paths = runs[1].to_csv(tmp_path, prefix="A")
+    assert paths[-1].name == "A_README_columns.txt"
+    assert "AmpRatio [-]" in paths[-1].read_text(encoding="utf-8")
+
+
+def test_r_package_has_the_same_column_dictionary():
+    from pathlib import Path
+    r_copy = Path(__file__).parents[1] / "R" / "pastatemp" / "inst" / "extdata" / "column_dictionary.csv"
+    if not r_copy.exists():
+        pytest.skip("R package not in this checkout")
+    assert r_copy.read_bytes() == ps.columns.DICTIONARY_FILE.read_bytes()
 
 
 def test_record_span_from_longer_logger():

@@ -39,7 +39,8 @@ ANALYSES = ("annual", "diel")
 #  Results
 # ==============================================================================
 
-def _write(tables, folder, prefix):
+def _write(tables, folder, prefix, readme=True):
+    from .export import write_readme
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     paths = []
@@ -49,6 +50,8 @@ def _write(tables, folder, prefix):
         p = folder / "{}_{}.csv".format(prefix, name)
         df.to_csv(p, index=False)
         paths.append(p)
+    if readme:
+        paths.append(write_readme(tables, folder, prefix))
     return paths
 
 
@@ -66,7 +69,8 @@ class DielResult:
                 "diel_summary": self.summary}
 
     def to_csv(self, folder, prefix="PASTA"):
-        """Write diel_metrics, diel_fits and diel_summary CSVs; returns the paths."""
+        """Write diel_metrics, diel_fits and diel_summary CSVs and the column README;
+        returns the paths."""
         return _write(self.tables(), folder, prefix)
 
 
@@ -84,7 +88,8 @@ class AnnualResult:
                 "annual_fits": self.fits, "daily_means": self.daily}
 
     def to_csv(self, folder, prefix="PASTA"):
-        """Write annual_metrics, annual_metrics_yearly, annual_fits and daily_means CSVs."""
+        """Write annual_metrics, annual_metrics_yearly, annual_fits and daily_means CSVs
+        and the column README (<prefix>_README_columns.txt)."""
         return _write(self.tables(), folder, prefix)
 
 
@@ -119,11 +124,13 @@ class PastaResult:
         return "PASTA_" + ts.strftime("%Y%m%d_%H%M")
 
     def to_csv(self, folder, prefix="PASTA"):
-        """Write every table as <prefix>_<table>.csv in `folder`; returns the paths."""
+        """Write every table as <prefix>_<table>.csv in `folder`, plus
+        <prefix>_README_columns.txt (column units and calculations); returns the paths."""
         return _write(self.tables(), folder, prefix)
 
     def to_zip(self, path=None, prefix=None):
-        """All tables in one zip (the app's *Download all*). Returns the bytes, and
+        """All tables and the column README in one zip (the app's *Download all*).
+        Returns the bytes, and
         also writes them to `path` when given."""
         from .export import tables_to_zip
         return tables_to_zip(self.tables(), prefix or self.default_prefix(), path)

@@ -1,0 +1,157 @@
+table,column,units,description
+,,,Temperatures are in degrees Celsius (C). Dates and times are as recorded in the logger files (no time-zone conversion).
+,,,"Blank cells are missing values (NA): the value could not be calculated, or a data rule was not met."
+,,,"Fit days: paired daily means with a stream mean above 1 C (and below 70 C, an error filter). The annual fits and the data rules use only fit days."
+,,,"Sinusoid fits are ordinary least squares: T = YInt + sinSlope*sin(r) + cosSlope*cos(r). Annual: r = 2*pi*d/365, d = day of the water year (1 Oct = day 1) or of the calendar year. Diel: r = 2*pi*h/24, h = hour + minute/60. Amplitude = sqrt(sinSlope^2 + cosSlope^2); YInt is the mean of the fitted sinusoid."
+,,,"Phase method atan2 (default): phase = time of the fitted peak = period/(2*pi) * (atan2(sinSlope, cosSlope) mod 2*pi); lags are wrapped to within half a period. Phase method atan: the PASTA R formulas (annual 365/(2*pi)*(3*pi/2 - atan(cosSlope/sinSlope)), diel 24/(2*pi)*(pi - atan(cosSlope/sinSlope))), kept to reproduce R results; lags are not wrapped."
+,,,Ratios are stream / air and phase lags are stream - air: a positive lag means the stream peaks after the air.
+,,,The settings used for the run are in the run_summary file.
+run_summary,,,"One row per site: the run settings, the loggers used, and the main annual (whole record) and diel results side by side."
+run_summary,run_timestamp,date-time,"Time the run started (computer clock, ISO 8601)."
+run_summary,site_id,text,Site name (from the pairing table).
+run_summary,stream_logger,text,Stream (water) temperature logger used for the site.
+run_summary,air_logger,text,Air temperature logger used for the site.
+run_summary,analyses,text,"Analyses run: annual, diel or annual + diel."
+run_summary,interval_min,min,Logging interval; timestamps are rounded to it (DateTime_r) and it sets the records per full day (1440 / interval_min).
+run_summary,water_min_C,C,Sub-daily stream records at or below this were dropped before both analyses.
+run_summary,min_day_coverage_pct,%,Diel only: a day was fitted only when it had at least this % of a full day of paired records.
+run_summary,phase_method,text,"atan2 (fitted peak time, default) or atan (PASTA R formula). See the notes above."
+run_summary,date_from,date,First day of the analysed date range (inclusive).
+run_summary,date_to,date,Last day of the analysed date range (inclusive).
+run_summary,n_paired_records,count,Sub-daily paired records for the site in the range (stream above water_min_C); the rows of paired_df for the site.
+run_summary,year_type,text,"Annual: water (1 Oct - 30 Sep, named by the year it ends) or calendar year."
+run_summary,min_year_pct,%,Annual rule: a year needs fit days on at least this % of its 365/366 days.
+run_summary,max_gap_days,days,"Annual rule: a year is dropped when its longest gap between fit days is longer than this (default 50 d, Johnson et al. 2020)."
+run_summary,min_record_pct,%,Annual rule: the whole record needs fit days on at least this % of record_span_days.
+run_summary,annual_n_days,days,Fit days in the whole record (n_days_fit in annual_metrics).
+run_summary,annual_AmpRatio,-,Whole-record AmpRatio (see annual_metrics).
+run_summary,annual_PhaseLag_d,days,Whole-record PhaseLag_d (see annual_metrics).
+run_summary,annual_Ratio_Mean,-,Whole-record Ratio_Mean (see annual_metrics).
+run_summary,annual_TS__Slope,C/C,Whole-record thermal sensitivity slope (see annual_metrics).
+run_summary,annual_TS_AdjRsqr,-,Whole-record thermal sensitivity adjusted R-squared (see annual_metrics).
+run_summary,annual_max_conseq_missing_days,days,Whole-record max_conseq_missing_days (see annual_metrics).
+run_summary,annual_record_span_days,days,Whole-record record_span_days (see annual_metrics).
+run_summary,annual_pct_record_fit,%,Whole-record pct_record_fit (see annual_metrics).
+run_summary,annual_meets_record_pct,TRUE/FALSE,Whole-record meets_record_pct (see annual_metrics).
+run_summary,adjR2_min,-,Diel rule: a day is kept only when both the air and stream daily fits have an adjusted R-squared above this.
+run_summary,roll_k,days,Diel: window (number of kept days) of the centred rolling means AR_roll7 and PH_roll7.
+run_summary,diel_n_days_fitted,days,"Days with a daily sinusoid fit (enough records, see min_day_coverage_pct)."
+run_summary,diel_n_days_kept,days,Days where both fits pass adjR2_min (the rows of diel_metrics for the site).
+run_summary,diel_median_AmpRatio,-,Median of the daily AmpRatio over the kept days.
+run_summary,diel_median_PhaseLag_h,h,Median of the daily PhaseLag_h over the kept days.
+run_summary,diel_median_Ratio_Mean_K,-,Median of the daily Ratio_Mean_K over the kept days.
+pairs,,,"The air-stream logger pairs that were run, one row per site."
+pairs,site_id,text,Site name.
+pairs,stream,text,Stream (water) temperature logger.
+pairs,air,text,Air temperature logger.
+pairs,basis,text,"How the pair was chosen: the logger-name rule that matched, 'confirm' when several air loggers matched equally well, or 'user' for pairs given by hand."
+pairs,overlap_days,days,"Paired records of the two loggers (both have data, whole files) / records per full day (1440 / interval_min). Can be fractional."
+coverage,,,"Data coverage of each site, whole logger files and inside the analysed date range."
+coverage,site_id,text,Site name.
+coverage,stream,text,Stream logger.
+coverage,air,text,Air logger.
+coverage,stream_start,date-time,First stream record (whole file).
+coverage,stream_end,date-time,Last stream record (whole file).
+coverage,air_start,date-time,First air record (whole file).
+coverage,air_end,date-time,Last air record (whole file).
+coverage,paired_start,date-time,First time both loggers have a record.
+coverage,paired_end,date-time,Last time both loggers have a record.
+coverage,days_in_range,days,Calendar days with at least one paired record inside the analysed date range.
+coverage,range_days,days,"The site's range: with All data, first to last day of the longer of the stream and air records (end date - start date + 1); otherwise the length of the chosen date range. Also the annual record_span_days."
+coverage,pct_of_range,%,100 * days_in_range / range_days.
+coverage,status,text,"Whether the paired record covers the analysed range: covers whole range, starts <date>, ends <date>, starts late and ends early, gaps inside range (under 90 % of range_days) or no data in range."
+paired_df,,,"The paired sub-daily records used by both analyses (stream records above water_min_C, inside the date range)."
+paired_df,site_id,text,Site name.
+paired_df,DateTime_r,date-time,Record time rounded to the logging interval (interval_min).
+paired_df,str_temp,C,Stream (water) temperature.
+paired_df,air_temp,C,Air temperature.
+annual_metrics,,,"Annual signal, whole record: one row per site. The signal metrics (AmpRatio, PhaseLag_d, Ratio_Mean) are blank when meets_record_pct is FALSE."
+annual_metrics,site_id,text,Site name.
+annual_metrics,AmpRatio,-,"Annual amplitude ratio: amplitude of the stream sinusoid / amplitude of the air sinusoid, fitted to the daily means of the fit days. Rounded to 2 decimals. Low values mean a damped stream signal (e.g. groundwater influence)."
+annual_metrics,PhaseLag_d,days,"Annual phase lag: stream phase_d - air phase_d. With atan2, wrapped to -182.5 to 182.5 d; positive = stream peaks after air. Rounded to 2 decimals."
+annual_metrics,Ratio_Mean,-,Annual mean ratio: YInt of the stream sinusoid / YInt of the air sinusoid (ratio of fitted means in C). Rounded to 2 decimals. Unstable when the mean air temperature is near 0 C.
+annual_metrics,TS__Slope,C/C,Thermal sensitivity: slope of the linear regression of daily mean stream temperature on daily mean air temperature (fit days; Kelleher et al. 2012). Rounded to 2 decimals. Reported even when the data rules are not met.
+annual_metrics,TS_AdjRsqr,-,Adjusted R-squared of the thermal sensitivity regression. Rounded to 2 decimals.
+annual_metrics,TS_YInt,C,Intercept of the thermal sensitivity regression (stream temperature at an air temperature of 0 C). Rounded to 2 decimals.
+annual_metrics,max_conseq_missing_days,days,"Largest step between consecutive days that have a paired daily mean (cold days included), as in the PASTA R data_gap_check: 1 = no missing day, 5 = 4 days missing."
+annual_metrics,count,days,Number of paired daily means (cold days included).
+annual_metrics,n_days_fit,days,Fit days in the whole record (daily stream mean above 1 C).
+annual_metrics,record_span_days,days,"Record span used for the whole-record rule: with All data, first to last day of the longer of the stream and air records; otherwise the chosen date range (range_days in coverage). From a script without logger files: first to last paired day."
+annual_metrics,pct_record_fit,%,"100 * n_days_fit / record_span_days, rounded to 1 decimal."
+annual_metrics,meets_record_pct,TRUE/FALSE,TRUE when pct_record_fit >= min_record_pct (see run_summary).
+annual_metrics_yearly,,,"Annual signal, by water (or calendar) year: one row per site and year. The signal metrics (AmpRatio, PhaseLag_d, Ratio_Mean) are blank when meets_criteria is FALSE; the thermal sensitivity is always reported."
+annual_metrics_yearly,site_id,text,Site name.
+annual_metrics_yearly,AmpRatio,-,"Annual amplitude ratio: amplitude of the stream sinusoid / amplitude of the air sinusoid, fitted to the daily means of the fit days. Rounded to 2 decimals. Low values mean a damped stream signal (e.g. groundwater influence)."
+annual_metrics_yearly,PhaseLag_d,days,"Annual phase lag: stream phase_d - air phase_d. With atan2, wrapped to -182.5 to 182.5 d; positive = stream peaks after air. Rounded to 2 decimals."
+annual_metrics_yearly,Ratio_Mean,-,Annual mean ratio: YInt of the stream sinusoid / YInt of the air sinusoid (ratio of fitted means in C). Rounded to 2 decimals. Unstable when the mean air temperature is near 0 C.
+annual_metrics_yearly,TS__Slope,C/C,Thermal sensitivity: slope of the linear regression of daily mean stream temperature on daily mean air temperature (fit days; Kelleher et al. 2012). Rounded to 2 decimals. Reported even when the data rules are not met.
+annual_metrics_yearly,TS_AdjRsqr,-,Adjusted R-squared of the thermal sensitivity regression. Rounded to 2 decimals.
+annual_metrics_yearly,TS_YInt,C,Intercept of the thermal sensitivity regression (stream temperature at an air temperature of 0 C). Rounded to 2 decimals.
+annual_metrics_yearly,max_conseq_missing_days,days,"Largest step between consecutive days that have a paired daily mean (cold days included), as in the PASTA R data_gap_check: 1 = no missing day, 5 = 4 days missing."
+annual_metrics_yearly,count,days,Number of paired daily means (cold days included).
+annual_metrics_yearly,year,year,Water year (named by the year it ends: WY2025 = 1 Oct 2024 - 30 Sep 2025) or calendar year; see year_type.
+annual_metrics_yearly,n_days_fit,days,Fit days in the year (daily stream mean above 1 C).
+annual_metrics_yearly,n_days_in_year,days,Days in the full year: 365 or 366.
+annual_metrics_yearly,pct_year_fit,%,"100 * n_days_fit / n_days_in_year, rounded to 1 decimal. Days before the record starts or after it ends count as missing."
+annual_metrics_yearly,meets_year_pct,TRUE/FALSE,TRUE when pct_year_fit >= min_year_pct (see run_summary).
+annual_metrics_yearly,longest_gap_days,days,Longest run of days without a fit day between two fit days in the year (cold and missing days both count). 0 = no gap; blank with fewer than two fit days.
+annual_metrics_yearly,meets_max_gap,TRUE/FALSE,"TRUE when longest_gap_days <= max_gap_days (default 50 d, Johnson et al. 2020)."
+annual_metrics_yearly,meets_criteria,TRUE/FALSE,TRUE when the year meets both rules (meets_year_pct and meets_max_gap); only then are its signal metrics reported.
+annual_metrics_yearly,year_type,text,water or calendar.
+annual_fits,,,"Annual sinusoid fits to the daily means of the fit days: one row per site, medium (air or water) and year; year 'all' is the whole record."
+annual_fits,amplitude_C,C,Amplitude of the fitted sinusoid: sqrt(sinSlope^2 + cosSlope^2) (half the peak-to-trough range).
+annual_fits,phase_d,day of year,"Phase. atan2: day of the fitted peak, counted in day of the water year (1 Oct = day 1) or calendar year, 0-365. atan: the PASTA R value (182.5-365 d)."
+annual_fits,AdjRsqr,-,Adjusted R-squared of the sinusoid fit.
+annual_fits,RMSE,C,Root mean square error of the fit: sqrt(sum of squared residuals / n_days).
+annual_fits,sinSlope,C,Fitted coefficient of sin(2*pi*d/365).
+annual_fits,cosSlope,C,Fitted coefficient of cos(2*pi*d/365).
+annual_fits,YInt,C,Fitted intercept: the mean of the sinusoid.
+annual_fits,medium,text,air or water.
+annual_fits,site_id,text,Site name.
+annual_fits,n_days,days,Daily means in the fit.
+annual_fits,yr_type,text,water or calendar (day counting and year definition).
+annual_fits,phase_method,text,atan2 or atan.
+annual_fits,year,text,"Year of the fit, or 'all' for the whole record."
+annual_fits,meets_criteria,TRUE/FALSE,"TRUE when this year (or the whole record) meets its data rules, so its metrics are reported."
+daily_means,,,"Daily mean stream and air temperature from the paired sub-daily records: one row per site and day, cold days included."
+daily_means,site_id,text,Site name.
+daily_means,date,date,Day.
+daily_means,tavg_wat_C,C,Mean of the day's paired stream records (records above water_min_C).
+daily_means,tavg_air_C,C,Mean of the day's paired air records.
+daily_means,n_obs,count,Paired records averaged that day (a full day has 1440 / interval_min).
+diel_metrics,,,Diel signal: one row per site and day where both the air and stream daily sinusoid fits have an adjusted R-squared above adjR2_min.
+diel_metrics,site_id,text,Site name.
+diel_metrics,date,date,Day.
+diel_metrics,AmpRatio,-,Diel amplitude ratio: stream amplitude / air amplitude (Amp_water_C / Amp_air_C). Rounded to 2 decimals.
+diel_metrics,PhaseLag_h,h,"Diel phase lag: stream phase_h - air phase_h. With atan2, wrapped to -12 to 12 h; positive = stream peaks after air. Rounded to 2 decimals."
+diel_metrics,Ratio_Mean_C,-,Mean ratio in C: Mean_water_C / Mean_air_C. Rounded to 5 decimals. Unstable when the air mean is near 0 C.
+diel_metrics,Ratio_Mean_K,-,Mean ratio in kelvin: (Mean_water_C + 273.15) / (Mean_air_C + 273.15). Rounded to 5 decimals.
+diel_metrics,Amp_air_C,C,Amplitude of the air daily sinusoid.
+diel_metrics,Amp_water_C,C,Amplitude of the stream daily sinusoid.
+diel_metrics,Mean_air_C,C,Mean (YInt) of the air daily sinusoid.
+diel_metrics,Mean_water_C,C,Mean (YInt) of the stream daily sinusoid.
+diel_metrics,year,year,Calendar year.
+diel_metrics,DOY,day of year,Calendar day of the year (1 Jan = 1).
+diel_metrics,odd_year,TRUE/FALSE,TRUE for odd calendar years (for plotting).
+diel_metrics,AR_roll7,-,Centred rolling mean of AmpRatio over roll_k consecutive kept days (rows) of the site; blank where the window is incomplete. Named roll7 whatever roll_k is.
+diel_metrics,PH_roll7,h,Centred rolling mean of PhaseLag_h over roll_k consecutive kept days (rows) of the site; blank where the window is incomplete.
+diel_summary,,,"Diel signal summary, one row per site (written by run_diel(...).to_csv(); the same values are in run_summary)."
+diel_summary,site_id,text,Site name.
+diel_summary,diel_n_days_fitted,days,"Days with a daily sinusoid fit (enough records, see min_day_coverage_pct)."
+diel_summary,diel_n_days_kept,days,Days where both fits pass adjR2_min (the rows of diel_metrics for the site).
+diel_summary,diel_median_AmpRatio,-,Median of the daily AmpRatio over the kept days.
+diel_summary,diel_median_PhaseLag_h,h,Median of the daily PhaseLag_h over the kept days.
+diel_summary,diel_median_Ratio_Mean_K,-,Median of the daily Ratio_Mean_K over the kept days.
+diel_fits,,,"Daily sinusoid fits to the sub-daily records: one row per site, day and medium, for days with enough records (min_day_coverage_pct, and at least 4)."
+diel_fits,amplitude_C,C,Amplitude of the fitted daily sinusoid: sqrt(sinSlope^2 + cosSlope^2) (half the daily range of the fit).
+diel_fits,phase_h,h,"Phase. atan2: hour of the fitted daily peak, 0-24. atan: the Diel PASTA R value (6-18 h)."
+diel_fits,AdjRsqr,-,Adjusted R-squared of the daily fit.
+diel_fits,RMSE,C,Root mean square error of the fit: sqrt(sum of squared residuals / n_obs).
+diel_fits,sinSlope,C,Fitted coefficient of sin(2*pi*h/24).
+diel_fits,cosSlope,C,Fitted coefficient of cos(2*pi*h/24).
+diel_fits,YInt,C,Fitted intercept: the daily mean of the sinusoid.
+diel_fits,medium,text,air or water.
+diel_fits,site_id,text,Site name.
+diel_fits,date,date,Day.
+diel_fits,year,year,Calendar year.
+diel_fits,n_obs,count,Records in the fit.
